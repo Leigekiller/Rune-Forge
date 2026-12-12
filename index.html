@@ -1,0 +1,375 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <meta name="theme-color" content="#0f1117" />
+  <meta name="mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+  <link rel="manifest" href="./manifest.json" />
+  <link rel="icon" type="image/svg+xml" href="./icon.svg" />
+  <link rel="apple-touch-icon" href="./icon.svg" />
+  <title>Astral &amp; Elvish Rune Forger</title>
+  <style>
+    :root {
+      --bg: #0f1117;
+      --card: #181c26;
+      --border: #2a3040;
+      --text: #eef1f8;
+      --muted: #94a3b8;
+      --accent: #8b5cf6;
+      --accent-hover: #7c3aed;
+    }
+    * { box-sizing: border-box; font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif; }
+    body {
+      margin: 0; padding: 16px; background: var(--bg); color: var(--text);
+      display: flex; flex-direction: column; align-items: center; min-height: 100vh;
+    }
+    .container { width: 100%; max-width: 640px; display: flex; flex-direction: column; gap: 14px; }
+    header { text-align: center; padding: 4px 0; }
+    header h1 { margin: 0; font-size: 1.35rem; letter-spacing: 0.5px; }
+    header p { margin: 4px 0 0; font-size: 0.85rem; color: var(--muted); }
+    #installBtn {
+      display: none; margin: 10px auto 0; background: #1e1b4b; border: 1px solid var(--accent);
+      color: #ddd6fe; font-weight: 700; padding: 8px 16px; border-radius: 999px; font-size: 0.85rem;
+    }
+    .card {
+      background: var(--card); border: 1px solid var(--border);
+      border-radius: 14px; padding: 14px; display: flex; flex-direction: column; gap: 10px;
+    }
+    label { font-size: 0.75rem; font-weight: 700; color: var(--muted); text-transform: uppercase; letter-spacing: 0.5px; }
+    input[type="text"] {
+      width: 100%; background: #0b0d12; border: 1px solid var(--border); color: var(--text);
+      border-radius: 10px; padding: 12px; font-size: 1rem; outline: none;
+    }
+    input[type="text"]:focus { border-color: var(--accent); }
+    .row { display: grid; grid-template-columns: repeat(2, 1fr); gap: 10px; }
+    .control-group { display: flex; flex-direction: column; gap: 5px; }
+    select, button {
+      padding: 11px 12px; border-radius: 10px; border: 1px solid var(--border);
+      background: #0b0d12; color: var(--text); font-size: 0.9rem; cursor: pointer;
+    }
+    button.primary {
+      background: var(--accent); border-color: var(--accent); font-weight: 700;
+      width: 100%; padding: 14px; font-size: 1rem; color: #ffffff;
+    }
+    button.primary:active { background: var(--accent-hover); }
+    .preview-box {
+      min-height: 165px; border-radius: 12px; display: flex; align-items: center;
+      justify-content: center; overflow-x: auto; padding: 16px; transition: all 0.2s;
+    }
+    .preview-embossed { background: #e2e8f0; border: 2px solid #cbd5e1; }
+    .preview-debossed { background: #1e222d; border: 2px inset #090b10; box-shadow: inset 0 4px 12px rgba(0,0,0,0.6); }
+    .phonetic-pill {
+      background: #0b0d12; border: 1px solid var(--border); padding: 10px 12px;
+      border-radius: 8px; font-family: monospace; font-size: 0.95rem; color: #c4b5fd;
+    }
+    .grid {
+      display: grid; grid-template-columns: repeat(4, 1fr); gap: 8px;
+      max-height: 290px; overflow-y: auto; padding-right: 4px;
+    }
+    .glyph-btn {
+      background: #0b0d12; border: 1px solid var(--border); border-radius: 10px;
+      padding: 8px 4px; display: flex; flex-direction: column; align-items: center; gap: 4px;
+    }
+    .glyph-btn:active { border-color: var(--accent); background: #1e1b4b; }
+    .glyph-btn span { font-size: 0.75rem; font-weight: 700; color: var(--muted); }
+  </style>
+</head>
+<body>
+  <div class="container">
+    <header>
+      <h1>Astral &amp; Elvish Rune Forger</h1>
+      <p>3D-Printable Phonetic Runic Translator &amp; SVG Generator</p>
+      <button id="installBtn">+ Install Standalone App</button>
+    </header>
+
+    <div class="card">
+      <label for="englishInput">1. Type English Text</label>
+      <input type="text" id="englishInput" value="Dragon Shadow" placeholder="Type any word or phrase..." />
+      
+      <label for="phoneticOutput">2. Simplified Phonetic Spelling (Editable)</label>
+      <input type="text" id="phoneticOutput" class="phonetic-pill" />
+    </div>
+
+    <div class="card">
+      <div class="row">
+        <div class="control-group">
+          <label for="styleSelect">Alphabet Style</label>
+          <select id="styleSelect">
+            <option value="elvish">Elvish-runes</option>
+            <option value="astral">Astral Arcana</option>
+          </select>
+        </div>
+        <div class="control-group">
+          <label for="plateSelect">3D Base Plate Frame</label>
+          <select id="plateSelect">
+            <option value="none">Runes Only (No Frame)</option>
+            <option value="chamfer">Chamfered Plaque</option>
+            <option value="tag">Keychain / Relic Tag</option>
+          </select>
+        </div>
+        <div class="control-group">
+          <label for="modeSelect">Preview Mode</label>
+          <select id="modeSelect">
+            <option value="embossed">Embossed (Raised)</option>
+            <option value="debossed">Debossed (Carved)</option>
+          </select>
+        </div>
+        <div class="control-group">
+          <label for="strokeSelect">Nozzle Line Weight</label>
+          <select id="strokeSelect">
+            <option value="4.2">0.4mm Nozzle (Bold)</option>
+            <option value="2.8">0.2mm Nozzle (Fine)</option>
+            <option value="5.6">Heavy Terrain</option>
+          </select>
+        </div>
+      </div>
+
+      <div id="previewBox" class="preview-box preview-embossed"></div>
+
+      <button class="primary" id="downloadBtn">Download 3D-Ready SVG</button>
+    </div>
+
+    <div class="card">
+      <label id="gridTitle">Tap Any Rune to Insert Sound (32 Glyphs)</label>
+      <div class="grid" id="glyphGrid"></div>
+    </div>
+  </div>
+
+  <script>
+    if ("serviceWorker" in navigator) {
+      window.addEventListener("load", () => {
+        navigator.serviceWorker.register("./sw.js").catch(() => {});
+      });
+    }
+
+    let deferredPrompt;
+    const installBtn = document.getElementById("installBtn");
+    window.addEventListener("beforeinstallprompt", (e) => {
+      e.preventDefault();
+      deferredPrompt = e;
+      installBtn.style.display = "inline-block";
+    });
+    installBtn.addEventListener("click", async () => {
+      if (!deferredPrompt) return;
+      deferredPrompt.prompt();
+      await deferredPrompt.userChoice;
+      deferredPrompt = null;
+      installBtn.style.display = "none";
+    });
+
+    const SOUND_ORDER = [
+      "A","B","CH","D","E","F","G","H",
+      "I","J","K","L","M","N","O","P",
+      "AY","R","S","T","U","V","W","SH",
+      "Y","Z","TH","EE","AI","OH","OO","OW"
+    ];
+
+    const SPINE = `<path d="M25,6 L31,14 L25,22 L19,14 Z M25,78 L31,86 L25,94 L19,86 Z"/><line x1="25" y1="14" x2="25" y2="86"/>`;
+
+    const ASTRAL_GLYPHS = {
+      "A":  `${SPINE}<polygon points="25,30 41,50 25,70 9,50" fill="none"/>`,
+      "B":  `${SPINE}<line x1="9" y1="62" x2="41" y2="34"/>`,
+      "CH": `${SPINE}<polyline points="10,28 10,44 25,54 40,44 40,28" fill="none"/>`,
+      "D":  `${SPINE}<path d="M36,28 C10,28 10,72 36,72" fill="none"/>`,
+      "E":  `${SPINE}<polygon points="10,40 25,50 10,60"/><polygon points="40,40 25,50 40,60"/>`,
+      "F":  `${SPINE}<line x1="9" y1="54" x2="41" y2="28"/><line x1="9" y1="72" x2="41" y2="46"/>`,
+      "G":  `${SPINE}<polygon points="25,26 37,50 25,74 13,50" fill="none"/>`,
+      "H":  `${SPINE}<path d="M40,26 C8,26 8,74 40,74" fill="none"/>`,
+      "I":  `${SPINE}<polyline points="10,26 10,48 25,58 40,48 40,26" fill="none"/>`,
+      "J":  `${SPINE}<line x1="9" y1="62" x2="41" y2="34"/><polygon points="38,54 43,60 38,66 33,60"/>`,
+      "K":  `${SPINE}<polygon points="25,32 43,50 25,68 7,50" fill="none"/>`,
+      "L":  `${SPINE}<path d="M38,24 C12,30 12,70 38,76" fill="none"/>`,
+      "M":  `${SPINE}<line x1="8" y1="50" x2="42" y2="26"/><line x1="8" y1="74" x2="42" y2="50"/>`,
+      "N":  `${SPINE}<polygon points="16,32 42,50 16,68" fill="none"/>`,
+      "O":  `${SPINE}<path d="M38,30 C10,24 10,76 38,70" fill="none"/>`,
+      "P":  `${SPINE}<polyline points="40,32 14,50 40,68" fill="none"/>`,
+      "AY": `${SPINE}<polygon points="25,28 40,50 25,72 10,50" fill="none"/><line x1="15" y1="50" x2="35" y2="50"/>`,
+      "R":  `${SPINE}<line x1="9" y1="62" x2="41" y2="34"/><polygon points="25,44 30,50 25,56 20,50"/>`,
+      "S":  `${SPINE}<polygon points="10,28 40,28 25,50" fill="none"/><polygon points="25,50 40,72 10,72" fill="none"/>`,
+      "T":  `${SPINE}<path d="M36,24 C10,36 10,64 36,76" fill="none"/>`,
+      "U":  `${SPINE}<polyline points="8,32 14,48 25,42 36,48 42,32" fill="none"/>`,
+      "V":  `${SPINE}<line x1="9" y1="60" x2="41" y2="32"/><polygon points="36,62 41,68 36,74 31,68"/>`,
+      "W":  `${SPINE}<polygon points="12,30 38,30 25,50" fill="none"/><polygon points="25,50 38,70 12,70" fill="none"/>`,
+      "SH": `${SPINE}<path d="M36,28 C12,34 12,48 25,50 C38,52 38,66 14,72" fill="none"/>`,
+      "Y":  `${SPINE}<polygon points="14,34 42,50 14,66" fill="none"/>`,
+      "Z":  `${SPINE}<path d="M34,24 C14,34 14,66 34,76" fill="none"/>`,
+      "TH": `${SPINE}<line x1="9" y1="54" x2="41" y2="28"/><line x1="9" y1="72" x2="41" y2="46"/><polygon points="25,44 30,50 25,56 20,50"/>`,
+      "EE": `${SPINE}<polygon points="25,24 39,50 25,76 11,50" fill="none"/>`,
+      "AI": `${SPINE}<polyline points="11,66 11,32 39,68 39,34" fill="none"/>`,
+      "OH": `${SPINE}<polyline points="21,30 9,50 21,70" fill="none"/><polyline points="29,30 41,50 29,70" fill="none"/>`,
+      "OO": `${SPINE}<path d="M8,36 C8,64 42,64 42,36" fill="none"/>`,
+      "OW": `${SPINE}<polyline points="18,36 32,26 42,46 25,64 12,52" fill="none"/>`
+    };
+
+    const ELVISH_GLYPHS = {
+      "A":  `${SPINE}<path d="M9,38 Q25,52 41,38" fill="none"/><polygon points="25,28 36,44 25,60 14,44" fill="none"/>`,
+      "B":  `<line x1="20" y1="18" x2="20" y2="62"/><line x1="30" y1="18" x2="30" y2="62"/><path d="M10,16 Q25,36 40,16" fill="none"/><path d="M10,64 Q25,44 40,64" fill="none"/><polygon points="25,64 31,76 25,88 19,76" fill="none"/>`,
+      "CH": `<line x1="25" y1="14" x2="25" y2="34"/><polyline points="12,18 25,34 38,18" fill="none"/><polygon points="25,34 35,50 25,66 15,50" fill="none"/><line x1="25" y1="66" x2="25" y2="90"/>`,
+      "D":  `<polygon points="25,14 43,46 25,78 7,46" fill="none"/><polygon points="25,32 33,46 25,60 17,46"/><line x1="25" y1="78" x2="25" y2="92"/>`,
+      "E":  `<line x1="25" y1="10" x2="25" y2="90"/><polygon points="25,26 37,44 25,62 13,44" fill="none"/><path d="M9,44 Q25,66 41,44" fill="none"/>`,
+      "F":  `<line x1="20" y1="18" x2="20" y2="64"/><line x1="30" y1="18" x2="30" y2="64"/><path d="M10,18 Q25,40 40,18" fill="none"/><path d="M10,66 Q25,44 40,66" fill="none"/><line x1="25" y1="66" x2="25" y2="90"/>`,
+      "G":  `<polygon points="25,14 41,42 25,68 9,42" fill="none"/><line x1="25" y1="14" x2="25" y2="68"/><polygon points="25,68 37,86 13,86" fill="none"/>`,
+      "H":  `<polygon points="25,12 41,34 25,78 9,34" fill="none"/><line x1="25" y1="26" x2="25" y2="88"/><polygon points="25,78 30,86 25,94 20,86"/>`,
+      "I":  `<line x1="25" y1="14" x2="25" y2="88"/><polygon points="25,10 31,18 25,26 19,18"/><path d="M8,52 Q25,30 42,52" fill="none"/><polygon points="25,78 30,86 25,94 20,86"/>`,
+      "J":  `<polygon points="25,14 40,36 10,36" fill="none"/><polygon points="25,26 35,44 25,60 15,44" fill="none"/><polygon points="25,62 41,80 25,74 9,80" fill="none"/><line x1="25" y1="62" x2="25" y2="90"/>`,
+      "K":  `<line x1="25" y1="12" x2="25" y2="88"/><polyline points="14,18 25,32 36,18" fill="none"/><polygon points="25,32 35,48 25,64 15,48" fill="none"/><polygon points="25,76 30,84 25,92 20,84"/>`,
+      "L":  `<polygon points="25,14 39,34 11,34" fill="none"/><line x1="11" y1="48" x2="39" y2="48"/><polyline points="11,64 25,84 39,64" fill="none"/><line x1="25" y1="34" x2="25" y2="70"/>`,
+      "M":  `<line x1="25" y1="12" x2="25" y2="88"/><line x1="10" y1="44" x2="40" y2="44"/><polygon points="25,32 33,44 25,56 17,44"/><polyline points="12,58 25,76 38,58" fill="none"/>`,
+      "N":  `<polygon points="25,14 39,36 25,58 11,36" fill="none"/><line x1="25" y1="14" x2="25" y2="82"/><polyline points="10,48 25,78 40,48" fill="none"/>`,
+      "O":  `<line x1="25" y1="10" x2="25" y2="88"/><path d="M12,26 Q25,50 38,26" fill="none"/><path d="M12,72 Q25,48 38,72" fill="none"/><polygon points="25,78 30,86 25,94 20,86"/>`,
+      "P":  `<polygon points="25,14 42,46 8,46" fill="none"/><polygon points="25,28 33,42 25,56 17,42" fill="none"/><line x1="25" y1="56" x2="25" y2="86"/><polygon points="25,74 30,82 25,90 20,82"/>`,
+      "AY": `<line x1="20" y1="22" x2="20" y2="78"/><line x1="30" y1="22" x2="30" y2="78"/><path d="M9,20 Q25,44 41,20" fill="none"/><path d="M9,80 Q25,56 41,80" fill="none"/>`,
+      "R":  `<polygon points="25,16 42,46 25,76 8,46" fill="none"/><polygon points="25,32 33,46 25,60 17,46"/><line x1="25" y1="76" x2="25" y2="90"/>`,
+      "S":  `<line x1="25" y1="12" x2="25" y2="72"/><polyline points="13,26 25,38 37,26" fill="none"/><polyline points="13,46 25,58 37,46" fill="none"/><polygon points="25,70 38,88 12,88" fill="none"/>`,
+      "T":  `<line x1="25" y1="10" x2="25" y2="88"/><polygon points="25,28 37,48 25,68 13,48" fill="none"/><path d="M11,34 Q4,48 11,62" fill="none"/><path d="M39,34 Q46,48 39,62" fill="none"/>`,
+      "U":  `<polygon points="25,14 42,48 8,48" fill="none"/><polygon points="25,30 33,44 25,58 17,44" fill="none"/><line x1="25" y1="58" x2="25" y2="86"/>`,
+      "V":  `<path d="M12,16 Q25,34 38,16" fill="none"/><line x1="25" y1="24" x2="25" y2="86"/><polygon points="25,38 34,52 25,66 16,52" fill="none"/><polyline points="12,66 25,84 38,66" fill="none"/>`,
+      "W":  `<line x1="25" y1="12" x2="25" y2="88"/><polygon points="25,26 39,48 25,70 11,48" fill="none"/><line x1="9" y1="48" x2="41" y2="48"/>`,
+      "SH": `<line x1="25" y1="12" x2="25" y2="88"/><polyline points="12,20 25,36 38,20" fill="none"/><polygon points="25,40 34,54 25,68 16,54" fill="none"/><polygon points="25,78 30,86 25,94 20,86"/>`,
+      "Y":  `<polygon points="25,14 42,42 25,84 8,42" fill="none"/><line x1="25" y1="14" x2="25" y2="88"/><path d="M8,44 Q25,28 42,44" fill="none"/>`,
+      "Z":  `<polygon points="25,14 38,32 12,32" fill="none"/><line x1="25" y1="32" x2="25" y2="88"/><path d="M10,56 Q25,36 40,56" fill="none"/><polygon points="25,78 30,86 25,94 20,86"/>`,
+      "TH": `<line x1="25" y1="12" x2="25" y2="88"/><polygon points="25,16 38,38 25,62 12,38" fill="none"/><polyline points="25,28 39,42 25,54 39,66 25,78" fill="none"/>`,
+      "EE": `<polygon points="25,14 41,66 25,54 9,66" fill="none"/><line x1="25" y1="14" x2="25" y2="88"/><polygon points="25,36 32,50 25,64 18,50" fill="none"/>`,
+      "AI": `<line x1="25" y1="12" x2="25" y2="88"/><path d="M11,34 Q25,54 39,34" fill="none"/><polygon points="25,76 31,84 25,92 19,84"/>`,
+      "OH": `<polygon points="16,16 34,16 25,30" fill="none"/><polygon points="25,30 42,52 25,84 8,52" fill="none"/><line x1="10" y1="52" x2="40" y2="52"/><line x1="25" y1="30" x2="25" y2="84"/>`,
+      "OO": `<line x1="25" y1="12" x2="25" y2="42"/><line x1="15" y1="22" x2="35" y2="22"/><line x1="15" y1="32" x2="35" y2="32"/><polygon points="25,42 35,56 25,70 15,56" fill="none"/><polygon points="25,70 36,88 14,88" fill="none"/>`,
+      "OW": `<polygon points="25,14 41,54 9,54" fill="none"/><polygon points="25,32 32,44 25,54 18,44"/><line x1="25" y1="54" x2="25" y2="86"/><path d="M14,86 Q25,72 36,86" fill="none"/>`
+    };
+
+    const ALPHABETS = {
+      elvish: ELVISH_GLYPHS,
+      astral: ASTRAL_GLYPHS
+    };
+
+    function toPhonetic(text) {
+      let w = text.toUpperCase().replace(/[^A-Z\s]/g, "");
+      w = w.replace(/\bKN/g, "N").replace(/\bWR/g, "R").replace(/PH/g, "F").replace(/QU/g, "KW");
+      w = w.replace(/TION\b/g, "SHUN").replace(/IGH/g, "AI").replace(/EE|EA/g, "EE").replace(/OO/g, "OO");
+      w = w.replace(/OU|OW/g, "OW").replace(/AY|AI/g, "AY").replace(/OA|OE/g, "OH");
+      w = w.replace(/C([EIY])/g, "S$1").replace(/C/g, "K").replace(/Q/g, "K").replace(/X/g, "KS");
+      w = w.replace(/([A-Z])\1+/g, "$1");
+
+      const words = w.trim().split(/\s+/).filter(Boolean);
+      return words.map(word => {
+        let tokens = [];
+        let i = 0;
+        while (i < word.length) {
+          let two = word.slice(i, i + 2);
+          if (ELVISH_GLYPHS[two]) {
+            tokens.push(two);
+            i += 2;
+          } else if (ELVISH_GLYPHS[word[i]]) {
+            tokens.push(word[i]);
+            i += 1;
+          } else {
+            i += 1;
+          }
+        }
+        return tokens.join("-");
+      }).join("   ");
+    }
+
+    const englishInput = document.getElementById("englishInput");
+    const phoneticOutput = document.getElementById("phoneticOutput");
+    const styleSelect = document.getElementById("styleSelect");
+    const plateSelect = document.getElementById("plateSelect");
+    const modeSelect = document.getElementById("modeSelect");
+    const strokeSelect = document.getElementById("strokeSelect");
+    const previewBox = document.getElementById("previewBox");
+    const glyphGrid = document.getElementById("glyphGrid");
+    const gridTitle = document.getElementById("gridTitle");
+
+    function buildSVG(phoneticStr, isExport = false) {
+      const activeSet = ALPHABETS[styleSelect.value];
+      const stroke = strokeSelect.value;
+      const plate = plateSelect.value;
+      const isDebossed = modeSelect.value === "debossed";
+      const color = isExport ? "#000000" : (isDebossed ? "#94a3b8" : "#0f172a");
+
+      const words = phoneticStr.trim().split(/\s{2,}/);
+      const leftPad = plate === "tag" ? 36 : (plate === "chamfer" ? 22 : 10);
+      const rightPad = plate === "chamfer" ? 22 : 10;
+      let cursorX = leftPad;
+      const charW = 54;
+      const wordGap = 34;
+      let inner = "";
+
+      words.forEach((word, wIdx) => {
+        const tokens = word.split("-").map(t => t.trim().toUpperCase()).filter(t => activeSet[t]);
+        tokens.forEach(tok => {
+          inner += `<g transform="translate(${cursorX}, 10)">${activeSet[tok]}</g>`;
+          cursorX += charW;
+        });
+        if (wIdx < words.length - 1) cursorX += wordGap;
+      });
+
+      const totalW = Math.max(cursorX + rightPad, 90);
+      const totalH = 120;
+      let frameSVG = "";
+
+      if (plate === "chamfer") {
+        frameSVG = `<polygon points="14,4 ${totalW - 14},4 ${totalW - 4},14 ${totalW - 4},${totalH - 14} ${totalW - 14},${totalH - 4} 14,${totalH - 4} 4,${totalH - 14} 4,14" fill="none" stroke-width="${Number(stroke) + 1.2}" />`;
+      } else if (plate === "tag") {
+        frameSVG = `<polygon points="24,4 ${totalW - 12},4 ${totalW - 4},14 ${totalW - 4},${totalH - 14} ${totalW - 12},${totalH - 4} 24,${totalH - 4} 4,${totalH / 2}" fill="none" stroke-width="${Number(stroke) + 1.2}" /><circle cx="20" cy="${totalH / 2}" r="5.5" fill="none" stroke-width="${stroke}" />`;
+      }
+
+      return `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 ${totalW} ${totalH}" width="${totalW * 1.25}" height="${totalH * 1.25}" stroke="${color}" fill="${color}" stroke-width="${stroke}" stroke-linecap="round" stroke-linejoin="round">${frameSVG}${inner}</svg>`;
+    }
+
+    function renderGrid() {
+      const activeSet = ALPHABETS[styleSelect.value];
+      const labelName = styleSelect.options[styleSelect.selectedIndex].text;
+      gridTitle.textContent = `Tap Any ${labelName} Glyph to Insert (32 Sounds)`;
+      glyphGrid.innerHTML = "";
+      SOUND_ORDER.forEach(sound => {
+        const btn = document.createElement("button");
+        btn.className = "glyph-btn";
+        btn.innerHTML = `<svg viewBox="0 0 50 100" width="34" height="68" stroke="#e2e8f0" fill="#e2e8f0" stroke-width="3.8" stroke-linecap="round" stroke-linejoin="round">${activeSet[sound]}</svg><span>${sound}</span>`;
+        btn.onclick = () => {
+          const cur = phoneticOutput.value.trim();
+          phoneticOutput.value = cur ? (cur.endsWith("-") ? cur + sound : cur + "-" + sound) : sound;
+          render();
+        };
+        glyphGrid.appendChild(btn);
+      });
+    }
+
+    function render() {
+      previewBox.className = "preview-box " + (modeSelect.value === "debossed" ? "preview-debossed" : "preview-embossed");
+      previewBox.innerHTML = buildSVG(phoneticOutput.value, false);
+    }
+
+    englishInput.addEventListener("input", () => {
+      phoneticOutput.value = toPhonetic(englishInput.value);
+      render();
+    });
+    phoneticOutput.addEventListener("input", render);
+    styleSelect.addEventListener("change", () => { renderGrid(); render(); });
+    plateSelect.addEventListener("change", render);
+    modeSelect.addEventListener("change", render);
+    strokeSelect.addEventListener("change", render);
+
+    document.getElementById("downloadBtn").addEventListener("click", () => {
+      const svgData = buildSVG(phoneticOutput.value, true);
+      const blob = new Blob([svgData], { type: "image/svg+xml;charset=utf-8" });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement("a");
+      const cleanName = (englishInput.value || "runes").toLowerCase().replace(/[^a-z0-9]+/g, "_");
+      const styleSlug = styleSelect.value;
+      a.href = url;
+      a.download = `${styleSlug}_runes_${cleanName}.svg`;
+      document.body.appendChild(a);
+      a.click();
+      document.body.removeChild(a);
+      URL.revokeObjectURL(url);
+    });
+
+    phoneticOutput.value = toPhonetic(englishInput.value);
+    renderGrid();
+    render();
+  </script>
+</body>
+</html>
